@@ -1,0 +1,154 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: ai-recruitment-system
+  
+  # 数据源配置
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/recruitment_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      pool-prepared-statements: true
+      max-pool-prepared-statement-per-connection-size: 20
+      filters: stat,wall
+      connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
+      web-stat-filter:
+        enabled: true
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        reset-enable: false
+        login-username: admin
+        login-password: admin123
+  
+  # Redis配置
+  redis:
+    host: localhost
+    port: 6379
+    password:
+    database: 0
+    timeout: 3000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-wait: -1ms
+        max-idle: 8
+        min-idle: 0
+  
+  # 文件上传配置
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 20MB
+  
+  # Jackson配置
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+# MyBatis-Plus配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath*:mapper/**/*Mapper.xml
+
+# Knife4j配置
+knife4j:
+  enable: true
+  openapi:
+    title: AI智能招聘系统API文档
+    description: 基于AI的智能招聘管理系统接口文档
+    version: 1.0.0
+    concat: AI Recruitment Team
+    email: contact@ai-recruitment.com
+  setting:
+    language: zh_cn
+
+# 日志配置
+logging:
+  level:
+    com.recruitment: debug
+    org.springframework: info
+  pattern:
+    console: '%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{50} - %msg%n'
+  file:
+    name: logs/recruitment-system.log
+    max-size: 10MB
+    max-history: 30
+
+# JWT配置
+jwt:
+  secret: ai-recruitment-system-jwt-secret-key-2024
+  expiration: 86400000  # 24小时(毫秒)
+  header: Authorization
+  prefix: Bearer 
+
+# AI服务配置
+ai:
+  # 简历解析API配置
+  resume-parser:
+    enabled: true
+    api-url: https://api.resume-parser.com/v1/parse
+    api-key: your-resume-parser-api-key
+    timeout: 30000
+  
+  # ChatGPT配置
+  chatgpt:
+    enabled: true
+    api-url: https://api.openai.com/v1/chat/completions
+    api-key: your-openai-api-key
+    model: gpt-3.5-turbo
+    max-tokens: 2000
+    temperature: 0.7
+    timeout: 60000
+  
+  # 智能匹配配置
+  matching:
+    enabled: true
+    weight:
+      skill: 0.35        # 技能权重
+      experience: 0.25   # 经验权重
+      education: 0.15    # 学历权重
+      salary: 0.15       # 薪资权重
+      location: 0.10     # 地域权重
+
+# 文件存储配置
+file:
+  storage:
+    type: local  # local或oss
+    local:
+      upload-path: /home/user/webapp/uploads
+      access-path: /uploads
+    oss:
+      endpoint: 
+      access-key-id: 
+      access-key-secret: 
+      bucket-name: 
